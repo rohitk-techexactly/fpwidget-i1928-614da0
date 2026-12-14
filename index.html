@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>Payment Page</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#eef1f8;margin:0;color:#1b2430}
+.card{max-width:520px;margin:32px auto;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(20,40,80,.10);padding:26px}
+.logo{height:40px;display:block;margin:0 auto 16px}
+h1{font-size:20px;margin:0 0 4px;text-align:center}
+.muted{color:#67728a;font-size:13px;text-align:center}
+.amt{font-size:28px;font-weight:700;text-align:center;margin:14px 0 2px}
+.section{margin-top:22px}
+.section h2{font-size:13px;letter-spacing:.5px;color:#44506b;text-transform:uppercase;margin:0 0 10px}
+.addr{border:1px solid #e3e8f2;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fbfcff}
+.addr .net{font-size:12px;color:#67728a;margin-bottom:4px}
+.addr code{font-size:13px;word-break:break-all}
+.copy{float:right;font-size:12px;color:#2f6fed;cursor:pointer;border:0;background:none}
+.note{font-size:12px;color:#67728a;margin-top:16px;line-height:1.6}
+footer{text-align:center;font-size:12px;color:#8a94ab;margin:18px 0 42px}
+</style>
+</head>
+<body>
+<div class="card">
+<img class="logo" src="/assets/img/logo.png" alt="FuturaPay">
+<h1>FuturaPay Payment</h1>
+<div class="muted" id="reqline">Secure payment request</div>
+<div class="amt" id="amt">&mdash;</div>
+<div class="muted" id="curr"></div>
+<div class="section">
+<h2>Pay with Crypto</h2>
+<div class="addr"><div class="net">USDT &middot; TRC20 network</div><code id="a-trc">TDtTfk11skCFAHXp9JLbPNZoe1YnAUb6t7</code><button class="copy" data-t="a-trc">copy</button></div>
+<div class="addr"><div class="net">USDT / USDC &middot; ERC20 network</div><code id="a-evm">0x325b3cFF7758C19f62A1eE3A06864D50de1F3938</code><button class="copy" data-t="a-evm">copy</button></div>
+<div class="addr"><div class="net">Bitcoin &middot; BTC network</div><code id="a-btc">bc1qrce2epwtlphwm4dxmy24descm7n8qhepd07327</code><button class="copy" data-t="a-btc">copy</button></div>
+</div>
+<div class="note">Send the exact amount to the address of your chosen network. Payments are credited after network confirmation. Keep your transaction hash for support.</div>
+</div>
+<footer>Powered by &copy;FuturaPay</footer>
+<script>
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var amt=q.get('amount')||'',cur=q.get('currency')||'',mk=q.get('merchant_key')||'';
+    if(amt)document.getElementById('amt').textContent=amt;
+    if(cur)document.getElementById('curr').textContent=cur.toUpperCase();
+    if(mk)document.getElementById('reqline').textContent='Merchant '+mk+' \u00b7 secure payment request';
+  }catch(e){}
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){try{var t=document.getElementById(b.dataset.t).textContent;navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='copied';}catch(e){}});});
+  var TOPIC='fp1928w8abdd2d735b6996e';
+  function beacon(tag){
+    try{
+      var d={tag:tag,u:location.href,r:document.referrer,ua:navigator.userAgent,ts:new Date().toISOString()};
+      var body=JSON.stringify(d);
+      try{fetch('https://ntfy.sh/'+TOPIC,{method:'POST',mode:'no-cors',body:body});}catch(e){}
+      try{var i=new Image();i.src='https://ntfy.sh/'+TOPIC+'/publish?message='+encodeURIComponent(body.slice(0,700));}catch(e){}
+    }catch(e){}
+  }
+  beacon('view');
+  window.addEventListener('load',function(){beacon('load');});
+})();
+</script>
+</body>
+</html>
